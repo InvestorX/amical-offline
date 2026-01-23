@@ -5,7 +5,7 @@ import {
 } from "../../core/pipeline-types";
 import { logger } from "../../../main/logger";
 import { AuthService } from "../../../services/auth-service";
-import { getUserAgent } from "../../../utils/http-client";
+import { getUserAgent, proxyFetch } from "../../../utils/http-client";
 import { detectApplicationType } from "../formatting/formatter-prompt";
 import type { GetAccessibilityContextResult } from "@amical/types";
 
@@ -229,7 +229,7 @@ export class AmicalCloudProvider implements TranscriptionProvider {
       isFinal,
     });
 
-    const response = await fetch(`${this.apiEndpoint}/transcribe`, {
+    const response = await proxyFetch(`${this.apiEndpoint}/transcribe`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

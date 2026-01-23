@@ -3,7 +3,7 @@ import { randomBytes, createHash } from "crypto";
 import { logger } from "../main/logger";
 import { EventEmitter } from "events";
 import { getSettingsSection, updateSettingsSection } from "../db/app-settings";
-import { getUserAgent } from "../utils/http-client";
+import { getUserAgent, proxyFetch } from "../utils/http-client";
 import { ServiceManager } from "../main/managers/service-manager";
 
 interface AuthConfig {
@@ -250,7 +250,7 @@ export class AuthService extends EventEmitter {
     };
 
     try {
-      const response = await fetch(this.config.tokenEndpoint, {
+      const response = await proxyFetch(this.config.tokenEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -380,7 +380,7 @@ export class AuthService extends EventEmitter {
         client_id: this.config.clientId,
       };
 
-      const response = await fetch(this.config.tokenEndpoint, {
+      const response = await proxyFetch(this.config.tokenEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
