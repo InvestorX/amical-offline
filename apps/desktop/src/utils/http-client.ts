@@ -138,11 +138,19 @@ export function getProxyConfig(): ProxyConfig {
   return { httpProxy, httpsProxy, noProxy };
 }
 
+// Flag to track if proxy env vars have been ensured
+let proxyEnvVarsEnsured = false;
+
 /**
  * Set proxy environment variables based on the current configuration.
  * This is useful for ensuring undici's EnvHttpProxyAgent can read the proxy settings.
+ * This function is called once during initialization.
  */
 function ensureProxyEnvVars(): void {
+  if (proxyEnvVarsEnsured) {
+    return;
+  }
+
   const config = getProxyConfig();
 
   // Only set env vars if they're not already set (to avoid overriding user's explicit settings)
@@ -155,6 +163,8 @@ function ensureProxyEnvVars(): void {
   if (config.noProxy && !process.env.NO_PROXY && !process.env.no_proxy) {
     process.env.NO_PROXY = config.noProxy;
   }
+
+  proxyEnvVarsEnsured = true;
 }
 
 // Lazily initialized proxy agent
@@ -179,17 +189,17 @@ export function getProxyDispatcher(): Dispatcher {
  * 
  * @param url - The URL to fetch
  * @param init - Fetch options (same as standard fetch)
- * @returns Promise<Response>
+ * @returns Promise<Response> - undici's Response type which is compatible with the standard Response interface
  */
 export async function proxyFetch(
   url: string | URL,
   init?: RequestInit,
 ): Promise<Response> {
   const dispatcher = getProxyDispatcher();
-  // TypeScript doesn't know about undici's dispatcher option, so we use type assertion
   const response = await undiciFetch(url, {
     ...init,
     dispatcher,
   } as Parameters<typeof undiciFetch>[1]);
-  return response as unknown as Response;
+  // undici's Response is compatible with the standard Response interface
+  return response as Response;
 }

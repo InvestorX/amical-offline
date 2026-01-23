@@ -5,22 +5,28 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 describe("http-client proxy utilities", () => {
   const originalPlatform = process.platform;
-  const originalEnv = { ...process.env };
+  // Store original proxy-related env vars
+  const originalProxyEnvVars: Record<string, string | undefined> = {};
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // Clear proxy-related env vars
-    delete process.env.HTTP_PROXY;
-    delete process.env.HTTPS_PROXY;
-    delete process.env.http_proxy;
-    delete process.env.https_proxy;
-    delete process.env.NO_PROXY;
-    delete process.env.no_proxy;
+    // Save and clear proxy-related env vars
+    const proxyVars = ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "NO_PROXY", "no_proxy"];
+    for (const key of proxyVars) {
+      originalProxyEnvVars[key] = process.env[key];
+      delete process.env[key];
+    }
   });
 
   afterEach(() => {
-    // Restore environment
-    process.env = { ...originalEnv };
+    // Restore proxy-related env vars
+    for (const [key, value] of Object.entries(originalProxyEnvVars)) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
     // Reset modules to clear cached proxy agent
     vi.resetModules();
   });
