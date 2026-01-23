@@ -1,6 +1,7 @@
 import { FormattingProvider, FormatParams } from "../../core/pipeline-types";
 import { logger } from "../../../main/logger";
 import { constructFormatterPrompt } from "./formatter-prompt";
+import { proxyFetch } from "../../../utils/http-client";
 
 export class OllamaFormatter implements FormattingProvider {
   readonly name = "ollama";
@@ -24,7 +25,7 @@ export class OllamaFormatter implements FormattingProvider {
       });
 
       // Use Ollama's chat endpoint for system/user message structure
-      const response = await fetch(`${this.ollamaUrl}/api/chat`, {
+      const response = await proxyFetch(`${this.ollamaUrl}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

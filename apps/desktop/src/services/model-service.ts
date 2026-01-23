@@ -32,7 +32,7 @@ import {
 import { SettingsService } from "./settings-service";
 import { AuthService } from "./auth-service";
 import { logger } from "../main/logger";
-import { getUserAgent } from "../utils/http-client";
+import { getUserAgent, proxyFetch } from "../utils/http-client";
 
 // Type for models fetched from external APIs
 type FetchedModel = Pick<DBModel, "id" | "name" | "provider"> &
@@ -395,7 +395,7 @@ class ModelService extends EventEmitter {
         url: model.downloadUrl,
       });
 
-      const response = await fetch(model.downloadUrl, {
+      const response = await proxyFetch(model.downloadUrl, {
         signal: abortController.signal,
         headers: {
           "User-Agent": getUserAgent(),
@@ -833,7 +833,7 @@ class ModelService extends EventEmitter {
     apiKey: string,
   ): Promise<ValidationResult> {
     try {
-      const response = await fetch("https://openrouter.ai/api/v1/key", {
+      const response = await proxyFetch("https://openrouter.ai/api/v1/key", {
         method: "GET",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -870,7 +870,7 @@ class ModelService extends EventEmitter {
       const cleanUrl = url.replace(/\/$/, "");
       const versionUrl = `${cleanUrl}/api/version`;
 
-      const response = await fetch(versionUrl, {
+      const response = await proxyFetch(versionUrl, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -902,7 +902,7 @@ class ModelService extends EventEmitter {
    */
   async fetchOpenRouterModels(apiKey: string): Promise<FetchedModel[]> {
     try {
-      const response = await fetch("https://openrouter.ai/api/v1/models", {
+      const response = await proxyFetch("https://openrouter.ai/api/v1/models", {
         method: "GET",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -962,7 +962,7 @@ class ModelService extends EventEmitter {
       const cleanUrl = url.replace(/\/$/, "");
       const modelsUrl = `${cleanUrl}/api/tags`;
 
-      const response = await fetch(modelsUrl, {
+      const response = await proxyFetch(modelsUrl, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
